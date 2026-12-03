@@ -56,6 +56,10 @@ pub struct Uart {
 impl Uart {
     /// Create a new UART object.
     pub fn new() -> Self {
+        Self::with_input(true)
+    }
+
+    pub(crate) fn with_input(input: bool) -> Self {
         let uart = Arc::new((Mutex::new([0; UART_SIZE as usize]), Condvar::new()));
         let interrupting = Arc::new(AtomicBool::new(false));
         {
@@ -65,10 +69,15 @@ impl Uart {
             uart[(UART_LSR - UART_BASE) as usize] |= UART_LSR_TX;
         }
 
+        let device = Self { uart, interrupting };
+        if !input {
+            return device;
+        }
+
         // Create a new thread for waiting for input.
         let mut byte = [0; 1];
-        let cloned_uart = uart.clone();
-        let cloned_interrupting = interrupting.clone();
+        let cloned_uart = device.uart.clone();
+        let cloned_interrupting = device.interrupting.clone();
         let _uart_thread_for_read = thread::spawn(move || loop {
             match io::stdin().read(&mut byte) {
                 Ok(_) => {
@@ -89,7 +98,7 @@ impl Uart {
             }
         });
 
-        Self { uart, interrupting }
+        device
     }
 
     /// Return true if an interrupt is pending. Clear the interrupting flag by swapping a value.

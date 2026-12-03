@@ -57,10 +57,20 @@ pub struct Bus {
 impl Bus {
     /// Create a new bus object.
     pub fn new() -> Bus {
+        Self::with_uart_input(true)
+    }
+
+    pub(crate) fn with_uart_input(uart_input: bool) -> Bus {
         Self {
             clint: Clint::new(),
             plic: Plic::new(),
-            uart: Uart::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            uart: Uart::with_input(uart_input),
+            #[cfg(target_arch = "wasm32")]
+            uart: {
+                let _ = uart_input;
+                Uart::new()
+            },
             virtio: Virtio::new(),
             dram: Dram::new(),
             rom: Rom::new(),

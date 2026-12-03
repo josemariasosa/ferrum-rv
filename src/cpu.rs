@@ -244,6 +244,10 @@ pub struct Cpu {
 impl Cpu {
     /// Create a new `Cpu` object.
     pub fn new() -> Cpu {
+        Self::with_uart_input(true)
+    }
+
+    pub(crate) fn with_uart_input(uart_input: bool) -> Cpu {
         Cpu {
             xregs: XRegisters::new(),
             fregs: FRegisters::new(),
@@ -251,7 +255,7 @@ impl Cpu {
             state: State::new(),
             mode: Mode::Machine,
             prev_mode: Mode::Machine,
-            bus: Bus::new(),
+            bus: Bus::with_uart_input(uart_input),
             enable_paging: false,
             page_table: 0,
             reservation_set: Vec::new(),

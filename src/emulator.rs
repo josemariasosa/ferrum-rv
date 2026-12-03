@@ -16,8 +16,20 @@ pub struct Emulator {
 impl Emulator {
     /// Constructor for an emulator.
     pub fn new() -> Emulator {
+        Self::with_uart_input(true)
+    }
+
+    /// Create a native emulator without a UART stdin reader.
+    ///
+    /// The UART registers and output remain available.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn new_headless() -> Emulator {
+        Self::with_uart_input(false)
+    }
+
+    fn with_uart_input(uart_input: bool) -> Emulator {
         Self {
-            cpu: Cpu::new(),
+            cpu: Cpu::with_uart_input(uart_input),
             is_debug: false,
             is_test: false,
         }
