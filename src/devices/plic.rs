@@ -120,6 +120,10 @@ impl Plic {
                     return Err(Exception::LoadAccessFault);
                 }
                 let index = (addr - SOURCE_PRIORITY.start()).wrapping_div(WORD_SIZE);
+                println!(
+                    "[read] priority {:#x} {} value {}",
+                    addr, index, self.priority[index as usize]
+                );
                 Ok(self.priority[index as usize] as u64)
             }
             addr if PENDING.contains(&addr) => {
@@ -127,6 +131,10 @@ impl Plic {
                     return Err(Exception::LoadAccessFault);
                 }
                 let index = (addr - PENDING.start()).wrapping_div(WORD_SIZE);
+                println!(
+                    "[read] pending {:#x} {} value {}",
+                    addr, index, self.pending[index as usize]
+                );
                 Ok(self.pending[index as usize] as u64)
             }
             addr if ENABLE.contains(&addr) => {
@@ -134,14 +142,30 @@ impl Plic {
                     return Err(Exception::LoadAccessFault);
                 }
                 let index = (addr - ENABLE.start()).wrapping_div(WORD_SIZE);
+                println!(
+                    "[read] enable {:#x} {} value {:#x}",
+                    addr, index, self.enable[index as usize]
+                );
                 Ok(self.enable[index as usize] as u64)
             }
             addr if THRESHOLD_AND_CLAIM.contains(&addr) => {
                 let context = (addr - THRESHOLD_AND_CLAIM.start()).wrapping_div(CONTEXT_OFFSET);
                 let offset = addr - (THRESHOLD_AND_CLAIM.start() + CONTEXT_OFFSET * context);
+                println!(
+                    "[read] threshold and claim {:#x} context {} offset {}",
+                    addr, context, offset
+                );
                 if offset == 0 {
+                    println!(
+                        "[read] threshold {:#x} value {}",
+                        addr, self.threshold[context as usize]
+                    );
                     Ok(self.threshold[context as usize] as u64)
                 } else if offset == 4 {
+                    println!(
+                        "[read] claim {:#x} value {}",
+                        addr, self.claim[context as usize]
+                    );
                     Ok(self.claim[context as usize] as u64)
                 } else {
                     return Err(Exception::LoadAccessFault);
@@ -164,6 +188,7 @@ impl Plic {
                     return Err(Exception::StoreAMOAccessFault);
                 }
                 let index = (addr - SOURCE_PRIORITY.start()).wrapping_div(WORD_SIZE);
+                println!("[write] priority {:#x} {} value {}", addr, index, value);
                 self.priority[index as usize] = value as u32;
             }
             addr if PENDING.contains(&addr) => {
@@ -171,6 +196,7 @@ impl Plic {
                     return Err(Exception::StoreAMOAccessFault);
                 }
                 let index = (addr - PENDING.start()).wrapping_div(WORD_SIZE);
+                println!("[write] pending {:#x} {} value {}", addr, index, value);
                 self.pending[index as usize] = value as u32;
             }
             addr if ENABLE.contains(&addr) => {
@@ -178,14 +204,21 @@ impl Plic {
                     return Err(Exception::StoreAMOAccessFault);
                 }
                 let index = (addr - ENABLE.start()).wrapping_div(WORD_SIZE);
+                println!("[write] enable {:#x} {} value {:#x}", addr, index, value);
                 self.enable[index as usize] = value as u32;
             }
             addr if THRESHOLD_AND_CLAIM.contains(&addr) => {
                 let context = (addr - THRESHOLD_AND_CLAIM.start()).wrapping_div(CONTEXT_OFFSET);
                 let offset = addr - (THRESHOLD_AND_CLAIM.start() + CONTEXT_OFFSET * context);
+                println!(
+                    "[write] threshold and claim {:#x} context {} offset {}",
+                    addr, context, offset
+                );
                 if offset == 0 {
+                    println!("[write] threshold {:#x} value {}", addr, value);
                     self.threshold[context as usize] = value as u32;
                 } else if offset == 4 {
+                    println!("[write] claim {:#x} value {}", addr, value);
                     self.claim[context as usize] = value as u32;
                 } else {
                     return Err(Exception::StoreAMOAccessFault);

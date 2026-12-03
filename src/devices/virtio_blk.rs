@@ -446,6 +446,11 @@ impl Virtio {
             _ => return Err(Exception::LoadAccessFault),
         };
 
+        println!(
+            "[read]  virtio block: addr {:#x} size {} reg {:#x}",
+            addr, size, reg
+        );
+
         Ok(value as u64)
     }
 
@@ -559,6 +564,11 @@ impl Virtio {
             _ => return Err(Exception::StoreAMOAccessFault),
         }
 
+        println!(
+            "[write] virtio block: addr {:#x} size {} reg {:#x} value {:#x}",
+            addr, size, reg, value
+        );
+
         Ok(())
     }
 
@@ -573,6 +583,8 @@ impl Virtio {
     /// Accesses the disk via virtio. This is an associated function which takes a `cpu` object to
     /// read and write with a memory directly (DMA).
     pub fn disk_access(cpu: &mut Cpu) -> Result<(), Exception> {
+        println!("disk_access !!!!!!!!!!!!!!!!!!!!");
+
         // https://docs.oasis-open.org/virtio/virtio/v1.1/csprd01/virtio-v1.1-csprd01.html#x1-1460002
         // "Used Buffer Notification
         //     - bit 0 - the interrupt was asserted because the device has used a buffer in at
@@ -580,8 +592,10 @@ impl Virtio {
         cpu.bus.virtio.interrupt_status |= 0x1;
 
         let virtq = cpu.bus.virtio.virtqueue();
+        println!("virtqueue: {:?}", virtq);
 
         let avail = VirtqAvail::new(cpu, virtq.avail_addr)?;
+        println!("available ring: {:?}", avail);
 
         let head_index = cpu.bus.read(
             avail.ring_start_addr + avail.idx as u64 % QUEUE_SIZE,
@@ -651,6 +665,137 @@ impl Virtio {
         cpu.bus
             .write(virtq.used_addr.wrapping_add(2), cpu.bus.virtio.id, HALFWORD)?;
 
+        println!("virtio disk_access finishes!");
+
         Ok(())
     }
+
+    /*
+    pub fn disk_access(cpu: &mut Cpu) -> Result<(), Exception> {
+        let virtq = VirtqueueAddr::new(&cpu.bus.virtio);
+        let base_desc_address = virtq.desc_addr;
+        let base_avail_address = virtq.avail_addr;
+        let base_used_address = virtq.used_addr;
+        let queue_size = cpu.bus.virtio.queue_num as u64;
+
+        let _avail_flag = cpu.bus.read(base_avail_address, HALFWORD)? as u64;
+        let _avail_index = cpu.bus.read(base_avail_address.wrapping_add(2), HALFWORD)? as u64;
+        let desc_index_address = base_avail_address
+            .wrapping_add(4)
+            .wrapping_add((cpu.bus.virtio.id as u64 % queue_size) * 2);
+        let desc_head_index = (cpu.bus.read(desc_index_address, HALFWORD)? as u64) % queue_size;
+
+        println!("Desc AD:{:X}", base_desc_address);
+        println!("Avail AD:{:X}", base_avail_address);
+        println!("Used AD:{:X}", base_used_address);
+        println!("Avail flag:{:X}", _avail_flag);
+        println!("Avail index:{:X}", _avail_index);
+        println!("Used ring index:{:X}", cpu.bus.virtio.id);
+        println!("Desc head index:{:X}", desc_head_index);
+
+        let mut _blk_type = 0;
+        let mut _blk_reserved = 0;
+        let mut blk_sector = 0;
+        let mut desc_num = 0;
+        let mut desc_next = desc_head_index;
+        loop {
+            let desc_element_address = base_desc_address + 16 * desc_next;
+            let desc_addr = cpu.bus.read(desc_element_address, DOUBLEWORD)?;
+            let desc_len = cpu.bus.read(desc_element_address.wrapping_add(8), WORD)?;
+            let desc_flags = cpu
+                .bus
+                .read(desc_element_address.wrapping_add(12), HALFWORD)?;
+            desc_next = (cpu
+                .bus
+                .read(desc_element_address.wrapping_add(14), HALFWORD)?
+                as u64)
+                % queue_size;
+
+            println!("Desc addr:{:X}", desc_addr);
+            println!("Desc len:{:X}", desc_len);
+            println!("Desc flags:{:X}", desc_flags);
+            println!("Desc next:{:X}", desc_next);
+
+            // Assuming address in memory equals to or greater than DRAM_BASE.
+            match desc_num {
+                0 => {
+                    // First descriptor: Block description
+                    // struct virtio_blk_req {
+                    //   uint32 type;
+                    //   uint32 reserved;
+                    //   uint64 sector;
+                    // }
+
+                    // Read/Write operation can be distinguished with the second descriptor flags
+                    // so we can ignore blk_type?
+                    _blk_type = cpu.bus.read(desc_addr, WORD)?;
+                    _blk_reserved = cpu.bus.read(desc_addr.wrapping_add(4), WORD)?;
+                    blk_sector = cpu.bus.read(desc_addr.wrapping_add(8), DOUBLEWORD)?;
+
+                    println!("Blk type:{:X}", _blk_type);
+                    println!("Blk reserved:{:X}", _blk_reserved);
+                    println!("Blk sector:{:X}", blk_sector);
+                }
+                1 => {
+                    // Second descriptor: Read/Write disk
+                    match (desc_flags & VIRTQ_DESC_F_WRITE) == 0 {
+                        true => {
+                            for i in 0..desc_len {
+                                let data = cpu.bus.read(desc_addr + i, BYTE)?;
+                                cpu.bus
+                                    .virtio
+                                    .write_disk(blk_sector * SECTOR_SIZE + i, data);
+                            }
+                        }
+                        false => {
+                            // Read disk data and write it to memory.
+                            for i in 0..desc_len {
+                                let data = cpu.bus.virtio.read_disk(blk_sector * SECTOR_SIZE + i);
+                                cpu.bus.write(desc_addr + i, data, BYTE)?;
+                            }
+                        }
+                    }
+                }
+                2 => {
+                    // Third descriptor: Result status
+                    if (desc_flags & VIRTQ_DESC_F_WRITE) == 0 {
+                        panic!("Third descriptor should be write.");
+                    }
+                    if desc_len != 1 {
+                        panic!("Third descriptor length should be one.");
+                    }
+                    cpu.bus.write(desc_addr, 0, BYTE)?;
+                }
+                _ => {}
+            };
+
+            desc_num += 1;
+
+            if (desc_flags & VIRTQ_DESC_F_NEXT) == 0 {
+                break;
+            }
+        }
+
+        if desc_num != 3 {
+            panic!("Descript chain length should be three.");
+        }
+
+        cpu.bus.write(
+            base_used_address
+                .wrapping_add(4)
+                .wrapping_add((cpu.bus.virtio.id as u64 % queue_size) * 8),
+            desc_head_index,
+            WORD,
+        )?;
+
+        cpu.bus.virtio.id = cpu.bus.virtio.id.wrapping_add(1);
+        cpu.bus.write(
+            base_used_address.wrapping_add(2),
+            cpu.bus.virtio.id,
+            HALFWORD,
+        )?;
+
+        Ok(())
+    }
+    */
 }
