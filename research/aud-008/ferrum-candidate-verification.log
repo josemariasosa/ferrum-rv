@@ -1,0 +1,303 @@
+Candidate: 193d7acc25321b19d45fc742c1884beea698db50
+Command: RUST_BACKTRACE=1 make test
+# TODO: Fix wasm tests.
+#wasm-pack test lib/rvemu-wasm --headless --firefox
+RUST_BACKTRACE=1 cargo test -- --nocapture
+warning: field `flags` is never read
+   --> src/devices/virtio_blk.rs:250:5
+    |
+249 | struct VirtqAvail {
+    |        ---------- field in this struct
+250 |     flags: u16,
+    |     ^^^^^
+    |
+    = note: `VirtqAvail` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rvemu` (lib) generated 1 warning
+warning: `rvemu` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/deps/rvemu-5d5b82a30d58e16c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dram_boundary.rs (target/debug/deps/dram_boundary-4177e87a28ab8efc)
+
+running 7 tests
+test store_crossing_exclusive_end_traps_without_partial_write ... ok
+test supported_widths_and_misaligned_accesses_remain_valid ... ok
+test load_at_exclusive_end_traps_with_load_access_fault ... ok
+test store_at_exclusive_end_traps_with_store_access_fault ... ok
+test load_crossing_exclusive_end_traps_with_load_access_fault ... ok
+test bus_rejects_incomplete_out_of_range_and_unsupported_accesses ... ok
+test fetch_at_exclusive_end_traps_with_instruction_access_fault ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rv64_user.rs (target/debug/deps/rv64_user-8f0e22235127e881)
+
+running 84 tests
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ua_p_amomaxu_w ... ok
+test rv64ua_p_amomax_w ... ok
+test rv64ua_p_amomin_w ... ok
+test rv64ua_p_amoadd_d ... ok
+test rv64ua_p_amoand_w ... ok
+test rv64ua_p_amoadd_w ... ok
+test rv64ua_p_amomaxu_d ... ok
+test rv64ua_p_amomax_d ... ok
+test rv64ua_p_amomin_d ... ok
+test rv64ua_p_amoand_d ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ua_p_amoor_d ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ua_p_amominu_w ... ok
+test rv64ua_p_amoor_w ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ua_p_lrsc ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ua_p_amoxor_d ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ua_p_amoswap_w ... ok
+test rv64uc_p_rvc ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ua_p_amominu_d ... ok
+test rv64ua_p_amoswap_d ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ua_p_amoxor_w ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_add ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_addiw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_addi ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_addw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_and ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_auipc ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_andi ... ok
+test rv64ui_p_bge ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_bgeu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_beq ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_blt ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_bltu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_bne ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_fence_i ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_jalr ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_jal ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_lbu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_lb ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_lh ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_ld ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_lhu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_lw ... ok
+test rv64ui_p_lui ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_or ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_lwu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sh ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_ori ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_simple ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sb ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sd ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sll ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_slliw ... ok
+test rv64ui_p_slt ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_slli ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sltiu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sllw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_slti ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_srai ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sra ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_srl ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sltu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sraiw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sraw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_srli ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_srlw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_srliw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sub ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_subw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_sw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_xor ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64ui_p_xori ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_divu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_div ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_divuw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_mul ... ok
+test rv64um_p_divw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_mulhsu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_mulh ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_mulhu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_mulw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_remu ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_remuw ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_rem ... ok
+[write] threshold and claim 0xc201004 context 1 offset 4
+[write] claim 0xc201004 value 10
+test rv64um_p_remw ... ok
+
+test result: ok. 84 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.55s
+
+   Doc-tests rvemu
+
+running 1 test
+test src/lib.rs - (line 6) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+

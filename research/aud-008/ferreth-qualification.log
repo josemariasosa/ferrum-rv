@@ -1,0 +1,103 @@
+Isolated Ferreth qualification; source archives: Ferreth a2451158be856f02b708b4298cdc5ebcdf433b3e, ferrum-rv 193d7acc25321b19d45fc742c1884beea698db50
+CARGO_TARGET_DIR=<scratch>/target cargo check --offline --locked -p ferreth-compiler
+warning: field `flags` is never read
+   --> /private/tmp/ferreth-aud008-qual.ZIS3xTtr/ferrum-rv/src/devices/virtio_blk.rs:250:5
+    |
+249 | struct VirtqAvail {
+    |        ---------- field in this struct
+250 |     flags: u16,
+    |     ^^^^^
+    |
+    = note: `VirtqAvail` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rvemu` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+CARGO_TARGET_DIR=<scratch>/target cargo test --offline --locked -p ferreth-compiler --test aud008_candidate --test rv64_final_image --test rv64_executor -- --test-threads=1 --nocapture
+warning: field `flags` is never read
+   --> /private/tmp/ferreth-aud008-qual.ZIS3xTtr/ferrum-rv/src/devices/virtio_blk.rs:250:5
+    |
+249 | struct VirtqAvail {
+    |        ---------- field in this struct
+250 |     flags: u16,
+    |     ^^^^^
+    |
+    = note: `VirtqAvail` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rvemu` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/aud008_candidate.rs (/tmp/ferreth-aud008-qual.ZIS3xTtr/target/debug/deps/aud008_candidate-788b0bd32915c9ec)
+
+running 7 tests
+test canonical_push32_emits_only_legal_slli_encodings ... ok
+test canonical_verified_guest_publishes_expected_result ... ok
+test crossing_store_is_a_host_facing_fault_without_partial_write ... ok
+test fetch_at_exclusive_end_is_a_host_facing_fault ... ok
+test load_at_exclusive_end_is_a_host_facing_fault ... ok
+test load_crossing_exclusive_end_is_a_host_facing_fault ... ok
+test store_at_exclusive_end_is_a_host_facing_fault ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/rv64_executor.rs (/tmp/ferreth-aud008-qual.ZIS3xTtr/target/debug/deps/rv64_executor-05b5658c6f52d92e)
+
+running 9 tests
+test arithmetic_runner_retains_its_ebreak_return_sentinel_behavior ... ok
+test execute_until_stops_at_a_measured_publisher_boundary_before_fetching_it ... ok
+test executes_loaded_program_and_stops_before_exit_sentinel ... ok
+test execution_fault_is_not_normal_completion ... ok
+test generated_code_cannot_overlap_the_reserved_exit_slot ... ok
+test guest_jumps_to_the_reserved_exit_pc_before_it_is_fetched ... ok
+test instruction_limit_is_distinct_from_normal_completion ... ok
+test registers_and_guest_memory_round_trip ... ok
+test rejects_out_of_range_host_memory_accesses_including_crossing_width ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/rv64_final_image.rs (/tmp/ferreth-aud008-qual.ZIS3xTtr/target/debug/deps/rv64_final_image-f6b1530990e79928)
+
+running 9 tests
+test publisher_check_rejects_an_incorrect_terminal_jalr - should panic ... 
+thread 'publisher_check_rejects_an_incorrect_terminal_jalr' (1466955) panicked at crates/ferreth-compiler/tests/rv64_final_image.rs:63:9:
+assertion `left == right` failed: Overflow terminal JALR
+  left: [103, 0, 3, 0]
+ right: [103, 0, 195, 255]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test publisher_check_rejects_duplicate_metadata - should panic ... 
+thread 'publisher_check_rejects_duplicate_metadata' (1466956) panicked at crates/ferreth-compiler/tests/rv64_final_image.rs:25:9:
+assertion `left == right` failed: ordered Overflow publisher PC
+  left: 2147483780
+ right: 2147483820
+ok
+test publisher_check_rejects_omitted_gas_store - should panic ... 
+thread 'publisher_check_rejects_omitted_gas_store' (1466957) panicked at crates/ferreth-compiler/tests/rv64_final_image.rs:62:9:
+assertion `left == right` failed: Normal publisher body
+  left: [2147746579, 2147681043, 9648163, 209955, 33763971, 19, 1049235, 5451811]
+ right: [2147746579, 2147681043, 9648163, 209955, 33763971, 39007267, 1049235, 5451811]
+ok
+test publisher_check_rejects_reordered_metadata - should panic ... 
+thread 'publisher_check_rejects_reordered_metadata' (1466958) panicked at crates/ferreth-compiler/tests/rv64_final_image.rs:25:9:
+assertion `left == right` failed: ordered Underflow publisher PC
+  left: 2147483820
+ right: 2147483780
+ok
+test publisher_check_rejects_status_before_gas - should panic ... 
+thread 'publisher_check_rejects_status_before_gas' (1466959) panicked at crates/ferreth-compiler/tests/rv64_final_image.rs:62:9:
+assertion `left == right` failed: Normal publisher body
+  left: [2147746579, 2147681043, 9648163, 209955, 1049235, 5451811, 33763971, 39007267]
+ right: [2147746579, 2147681043, 9648163, 209955, 33763971, 39007267, 1049235, 5451811]
+ok
+test publisher_check_rejects_swapped_exception_bodies_with_unchanged_pcs - should panic ... 
+thread 'publisher_check_rejects_swapped_exception_bodies_with_unchanged_pcs' (1466960) panicked at crates/ferreth-compiler/tests/rv64_final_image.rs:62:9:
+assertion `left == right` failed: Underflow publisher body
+  left: [2147746579, 2147681043, 9648163, 1049235, 5452835, 33763363, 33764387, 2097811, 5451811]
+ right: [2147746579, 2147681043, 9648163, 2097811, 5452835, 33763363, 33764387, 2097811, 5451811]
+ok
+test verified_images_without_exception_publishers_end_after_normal ... ok
+test verified_isolated_arithmetic_keeps_three_publishers_for_both_paths ... ok
+test verified_push_only_and_mixed_images_keep_public_artifacts_and_execution ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
