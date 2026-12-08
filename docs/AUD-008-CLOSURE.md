@@ -36,7 +36,7 @@ The regressions were first run against unchanged `ferrum-rv-v0.1.0` source:
   [phase-0-output.txt](https://github.com/josemariasosa/ferreth/blob/a2451158be856f02b708b4298cdc5ebcdf433b3e/research/audits/v0.2.0/abyss/phase-0-output.txt).
 
 On the corrected backend, all seven tests in
-[dram_boundary.rs](./tests/dram_boundary.rs) passed individually, serially,
+[dram_boundary.rs](../tests/dram_boundary.rs) passed individually, serially,
 and with the default harness:
 
 | Test | Verified behavior |
@@ -70,7 +70,7 @@ commands on 2026-12-07.
   **pre-existing no-shell limitation** relative to v0.1.0; its cause is
   undiagnosed. The maintainer directed that no further xv6 investigation be
   performed. Complete logs, full hashes, input identities, and recorded
-  commands are preserved in [the qualification evidence](./research/aud-008/README.md#xv6-comparison--preserved-limitation-no-follow-up).
+  commands are preserved in [the qualification evidence](../research/aud-008/README.md#xv6-comparison--preserved-limitation-no-follow-up).
 - The nightly/`wasm-pack` packaging gate is explicitly deferred by the
   maintainer. The Makefile WASM test remains a TODO, not a passed test. Neither
   gate is represented as passing.
@@ -94,7 +94,7 @@ requires the exact legal encoding. The isolated PUSH32 image scan confirmed
 that canonical output contains no reserved SLLI encoding. The observation
 therefore remains a **deferred decoder concern for raw executor input**, not
 a canonical Ferreth blocker or a change authorized by this increment.
-Evidence and source-path qualification are in [the research record](./research/aud-008/README.md#reserved-slli-reachability).
+Evidence and source-path qualification are in [the research record](../research/aud-008/README.md#reserved-slli-reachability).
 
 ### Other memory-mapped boundaries
 
@@ -132,7 +132,7 @@ The only remaining technical release gate is **maintainer review** of the
 exact candidate and qualification record. Publication still requires separate
 authorization. After review, a separately authorized integration may update
 Ferreth's tag and lockfile using the proposed commands in
-[the research record](./research/aud-008/README.md#proposed-ferreth-integration-commands).
+[the research record](../research/aud-008/README.md#proposed-ferreth-integration-commands).
 Only after that authorization should `ferrum-rv-v0.1.1` be tagged/published.
 Do not move or replace `ferrum-rv-v0.1.0`.
 

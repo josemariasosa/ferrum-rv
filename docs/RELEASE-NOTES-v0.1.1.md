@@ -29,5 +29,5 @@ created. The proposed release payload is the accepted commit
 - Decoder changes and unrelated MMIO boundary fixes are not included.
 
 See [AUD-008 closure](./AUD-008-CLOSURE.md) and the
-[qualification evidence](./research/aud-008/README.md) for hashes, commands,
+[qualification evidence](../research/aud-008/README.md) for hashes, commands,
 test results, and remaining disposition.

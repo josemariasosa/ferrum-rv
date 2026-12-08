@@ -26,6 +26,13 @@ Unprivileged ISA Document Version 20191214-draft" and "The RISC-V Instruction Se
 Manual Volume II: Privileged Architecture Document Version 1.12-draft" in [the RISC-V
 specifications](https://riscv.org/technical/specifications/).
 
+## Fork documentation
+
+- [The First Cut](docs/FIRST-CUT.md)
+- [Published package provenance](docs/PROVENANCE.md)
+- [AUD-008 closure](docs/AUD-008-CLOSURE.md)
+- [Proposed v0.1.1 release notes](docs/RELEASE-NOTES-v0.1.1.md)
+
 ## Usage
 
 The emulator can run both in your browser and in your terminal. Also, the
