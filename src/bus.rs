@@ -41,7 +41,7 @@ const VIRTIO_END: u64 = VIRTIO_BASE + 0x1000;
 
 /// The address which DRAM starts.
 pub const DRAM_BASE: u64 = 0x8000_0000;
-/// The address which DRAM ends.
+/// The exclusive address at which DRAM ends.
 const DRAM_END: u64 = DRAM_BASE + DRAM_SIZE;
 
 /// The system bus.
@@ -95,7 +95,7 @@ impl Bus {
             PLIC_BASE..=PLIC_END => self.plic.read(addr, size),
             UART_BASE..=UART_END => self.uart.read(addr, size),
             VIRTIO_BASE..=VIRTIO_END => self.virtio.read(addr, size),
-            DRAM_BASE..=DRAM_END => self.dram.read(addr, size),
+            DRAM_BASE..DRAM_END => self.dram.read(addr, size),
             _ => Err(Exception::LoadAccessFault),
         }
     }
@@ -107,7 +107,7 @@ impl Bus {
             PLIC_BASE..=PLIC_END => self.plic.write(addr, value, size),
             UART_BASE..=UART_END => self.uart.write(addr, value as u8, size),
             VIRTIO_BASE..=VIRTIO_END => self.virtio.write(addr, value as u32, size),
-            DRAM_BASE..=DRAM_END => self.dram.write(addr, value, size),
+            DRAM_BASE..DRAM_END => self.dram.write(addr, value, size),
             _ => Err(Exception::StoreAMOAccessFault),
         }
     }
