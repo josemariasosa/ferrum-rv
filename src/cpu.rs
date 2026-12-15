@@ -14,7 +14,7 @@ use crate::{
         uart::UART_IRQ,
         virtio_blk::{Virtio, VIRTIO_IRQ},
     },
-    dram::DRAM_SIZE,
+    dram::{Dram, DRAM_SIZE},
     exception::Exception,
     interrupt::Interrupt,
 };
@@ -244,10 +244,10 @@ pub struct Cpu {
 impl Cpu {
     /// Create a new `Cpu` object.
     pub fn new() -> Cpu {
-        Self::with_uart_input(true)
+        Self::with_dram(true, Dram::new())
     }
 
-    pub(crate) fn with_uart_input(uart_input: bool) -> Cpu {
+    pub(crate) fn with_dram(uart_input: bool, dram: Dram) -> Cpu {
         Cpu {
             xregs: XRegisters::new(),
             fregs: FRegisters::new(),
@@ -255,7 +255,7 @@ impl Cpu {
             state: State::new(),
             mode: Mode::Machine,
             prev_mode: Mode::Machine,
-            bus: Bus::with_uart_input(uart_input),
+            bus: Bus::with_dram(uart_input, dram),
             enable_paging: false,
             page_table: 0,
             reservation_set: Vec::new(),

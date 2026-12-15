@@ -57,10 +57,10 @@ pub struct Bus {
 impl Bus {
     /// Create a new bus object.
     pub fn new() -> Bus {
-        Self::with_uart_input(true)
+        Self::with_dram(true, Dram::new())
     }
 
-    pub(crate) fn with_uart_input(uart_input: bool) -> Bus {
+    pub(crate) fn with_dram(uart_input: bool, dram: Dram) -> Bus {
         Self {
             clint: Clint::new(),
             plic: Plic::new(),
@@ -72,9 +72,14 @@ impl Bus {
                 Uart::new()
             },
             virtio: Virtio::new(),
-            dram: Dram::new(),
+            dram,
             rom: Rom::new(),
         }
+    }
+
+    #[cfg(all(test, not(target_arch = "wasm32")))]
+    pub(crate) fn dram(&self) -> &Dram {
+        &self.dram
     }
 
     /// Set the binary data to the memory.

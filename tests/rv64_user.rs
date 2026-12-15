@@ -20,21 +20,23 @@ macro_rules! add_test {
             let mut data = Vec::new();
             file.read_to_end(&mut data)?;
 
-            let mut emu = Emulator::new();
-            emu.initialize_dram(data);
-            emu.initialize_pc(DRAM_BASE);
+            let run = |mut emu: Emulator, binary| {
+                emu.initialize_dram(binary);
+                emu.initialize_pc(DRAM_BASE);
+                emu.is_test = true;
+                emu.start();
 
-            emu.is_test = true;
-
-            emu.start();
-
-            // Test result is stored at a0 (x10), a function argument and a return value.
-            // The riscv-tests set a0 to 0 when all tests pass.
-            assert_eq!(0, emu.cpu.xregs.read(10));
-
-            // All tests start the user mode and finish with the instruction `ecall`, independently
-            // of it succeeds or fails.
-            assert_eq!(Mode::Machine, emu.cpu.mode);
+                // The riscv-tests set a0 to 0 on success and finish with ecall.
+                assert_eq!(0, emu.cpu.xregs.read(10));
+                assert_eq!(Mode::Machine, emu.cpu.mode);
+                (
+                    emu.cpu.pc,
+                    std::array::from_fn::<_, 32, _>(|i| emu.cpu.xregs.read(i as u64)),
+                )
+            };
+            let contiguous = run(Emulator::new(), data.clone());
+            let sparse = run(Emulator::new_sparse(), data);
+            assert_eq!(contiguous, sparse);
             Ok(())
         }
     };

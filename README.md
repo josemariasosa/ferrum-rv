@@ -32,6 +32,7 @@ specifications](https://riscv.org/technical/specifications/).
 - [Published package provenance](docs/PROVENANCE.md)
 - [AUD-008 closure](docs/AUD-008-CLOSURE.md)
 - [Proposed v0.1.1 release notes](docs/RELEASE-NOTES-v0.1.1.md)
+- [The Hollow opt-in sparse DRAM and proposed v0.2.0 release](docs/RELEASE-NOTES-v0.2.0.md)
 
 ## Usage
 
