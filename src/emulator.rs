@@ -1,6 +1,7 @@
 //! The emulator module represents an entire computer.
 
 use crate::cpu::Cpu;
+use crate::dram::Dram;
 use crate::exception::Trap;
 
 /// The emulator to hold a CPU.
@@ -16,7 +17,7 @@ pub struct Emulator {
 impl Emulator {
     /// Constructor for an emulator.
     pub fn new() -> Emulator {
-        Self::with_uart_input(true)
+        Self::with_dram(true, Dram::new())
     }
 
     /// Create a native emulator without a UART stdin reader.
@@ -24,12 +25,21 @@ impl Emulator {
     /// The UART registers and output remain available.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn new_headless() -> Emulator {
-        Self::with_uart_input(false)
+        Self::with_dram(false, Dram::new())
     }
 
-    fn with_uart_input(uart_input: bool) -> Emulator {
+    /// Create an emulator with experimental demand-backed physical DRAM.
+    ///
+    /// Native UART stdin is disabled, as in the headless constructor. UART output
+    /// and the physical address map are unchanged. Sparse DRAM resource failure
+    /// terminates execution at the host boundary.
+    pub fn new_sparse() -> Emulator {
+        Self::with_dram(false, Dram::new_sparse())
+    }
+
+    fn with_dram(uart_input: bool, dram: Dram) -> Emulator {
         Self {
-            cpu: Cpu::with_uart_input(uart_input),
+            cpu: Cpu::with_dram(uart_input, dram),
             is_debug: false,
             is_test: false,
         }
