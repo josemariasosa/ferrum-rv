@@ -4,9 +4,9 @@ use std::io;
 use std::io::prelude::*;
 use std::iter::FromIterator;
 
-use rvemu_core::bus::DRAM_BASE;
-use rvemu_core::cpu::Cpu;
-use rvemu_core::emulator::Emulator;
+use ferrum_rv::bus::DRAM_BASE;
+use ferrum_rv::cpu::Cpu;
+use ferrum_rv::emulator::Emulator;
 
 /// Output current registers to the console.
 fn dump_registers(cpu: &Cpu) {

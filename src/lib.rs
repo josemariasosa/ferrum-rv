@@ -4,8 +4,8 @@
 //! Create an `Emulator` object, place a binary data in DRAM and set the program counter to
 //! `DRAM_BASE`. The binary data must contain no headers for now. The example is here:
 //! ```rust
-//! use rvemu::bus::DRAM_BASE;
-//! use rvemu::emulator::Emulator;
+//! use ferrum_rv::bus::DRAM_BASE;
+//! use ferrum_rv::emulator::Emulator;
 //!
 //! fn main() {
 //!     // Create a dummy binary data.
@@ -29,7 +29,14 @@
 //! ```
 //!
 //! See the example usage in
-//! [rvemu/lib/rvemu-cli/src/main.rs](https://github.com/d0iasm/rvemu/blob/master/lib/rvemu-cli/src/main.rs).
+//! [rvemu-cli/src/main.rs](https://github.com/josemariasosa/ferrum-rv/blob/main/lib/rvemu-cli/src/main.rs).
+
+/// Cargo package name for this emulator library.
+pub const PACKAGE_NAME: &str = env!("CARGO_PKG_NAME");
+/// Cargo package version for this emulator library.
+pub const PACKAGE_VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Package name and version as reported by Cargo metadata.
+pub const PACKAGE_IDENTITY: &str = concat!(env!("CARGO_PKG_NAME"), " ", env!("CARGO_PKG_VERSION"));
 
 pub mod bus;
 pub mod cpu;

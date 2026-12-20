@@ -1,9 +1,8 @@
-# RISC-V emulator core implementation
-[![Build Status](https://travis-ci.com/d0iasm/rvemu.svg?branch=master)](https://travis-ci.com/d0iasm/rvemu)
-[![Actions Status](https://github.com/d0iasm/rvemu/workflows/CI/badge.svg)](https://github.com/d0iasm/rvemu/actions)
-[![docs.rs](https://docs.rs/rvemu/badge.svg)](https://docs.rs/rvemu)
-[![crate.io](https://img.shields.io/crates/v/rvemu.svg)](https://crates.io/crates/rvemu)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/d0iasm/rvemu/master/LICENSE)
+# ferrum-rv: RISC-V emulator core
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+ferrum-rv is a fork of [Asami Doi's rvemu](https://github.com/d0iasm/rvemu).
+It preserves the upstream MIT license and attribution.
 
 *NOTE: This project is currently under intensely development. The source code
 might be changed dramatically.*
@@ -12,8 +11,8 @@ might be changed dramatically.*
 Create an `Emulator` object, place a binary data in DRAM and set the program counter to
 `DRAM_BASE`. The binary data must contain no headers for now. The example is here:
 ```rust
-use rvemu::bus::DRAM_BASE;
-use rvemu::emulator::Emulator;
+use ferrum_rv::bus::DRAM_BASE;
+use ferrum_rv::emulator::Emulator;
 
 fn main() {
     // Create a dummy binary data.
@@ -37,7 +36,7 @@ fn main() {
 ```
 
 See the example usage in
-[rvemu/lib/rvemu-cli/src/main.rs](https://github.com/d0iasm/rvemu/blob/master/lib/rvemu-cli/src/main.rs).
+[rvemu-cli/src/main.rs](https://github.com/josemariasosa/ferrum-rv/blob/main/lib/rvemu-cli/src/main.rs).
 
 ## Features
 Now, supports the following features (will be added in the future):

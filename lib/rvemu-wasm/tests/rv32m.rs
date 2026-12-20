@@ -2,7 +2,7 @@
 
 use wasm_bindgen_test::*;
 
-use rvemu_core::bus::DRAM_BASE;
+use ferrum_rv::bus::DRAM_BASE;
 
 wasm_bindgen_test_configure!(run_in_browser);
 
@@ -11,7 +11,7 @@ const DEFAULT_SP: i64 = 1048000 + 0x8000_0000;
 #[wasm_bindgen_test]
 pub fn mul_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0x93, 0x0f, 0x30, 0x00, // addi x31, x0, 3
         0x13, 0x0f, 0xb0, 0xff, // addi x30, x0, -5
@@ -36,7 +36,7 @@ pub fn mul_rd_rs1_rs2() {
 pub fn mulh_rd_rs1_rs2() {
     // TODO: make sure `mulh` and `mulhsu` works correctly
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0x93, 0x0f, 0x10, 0x00, // addi x31, x0, 1
         0x93, 0x9f, 0xef, 0x03, // slli x31, x31, 62
@@ -96,7 +96,7 @@ pub fn mulh_rd_rs1_rs2() {
 pub fn mulhsu_rd_rs1_rs2() {
     // TODO: make sure `mulh` and `mulhsu` works correctly
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0x93, 0x0f, 0x10, 0x00, // addi x31, x0, 1
         0x93, 0x9f, 0xef, 0x03, // slli x31, x31, 62
@@ -155,7 +155,7 @@ pub fn mulhsu_rd_rs1_rs2() {
 #[wasm_bindgen_test]
 pub fn mulhu_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0x93, 0x0f, 0x10, 0x00, // addi x31, x0, 1
         0x93, 0x9f, 0xef, 0x03, // slli x31, x31, 62
@@ -213,7 +213,7 @@ pub fn mulhu_rd_rs1_rs2() {
 #[wasm_bindgen_test]
 pub fn div_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0x93, 0x0f, 0x30, 0x00, // addi x31, x0, 3
         0x13, 0x0f, 0xb0, 0xff, // addi x30, x0, -5
@@ -237,7 +237,7 @@ pub fn div_rd_rs1_rs2() {
 #[wasm_bindgen_test]
 pub fn divu_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0x93, 0x0f, 0x30, 0x00, // addi x31, x0, 3
         0x13, 0x0f, 0x50, 0x00, // addi x30, x0, 5
@@ -261,7 +261,7 @@ pub fn divu_rd_rs1_rs2() {
 #[wasm_bindgen_test]
 pub fn rem_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0x93, 0x0f, 0x30, 0x00, // addi x31, x0, 3
         0x13, 0x0f, 0xb0, 0xff, // addi x30, x0, -5
@@ -285,7 +285,7 @@ pub fn rem_rd_rs1_rs2() {
 #[wasm_bindgen_test]
 pub fn remu_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0x93, 0x0f, 0x30, 0x00, // addi x31, x0, 3
         0x13, 0x0f, 0x50, 0x00, // addi x30, x0, 5

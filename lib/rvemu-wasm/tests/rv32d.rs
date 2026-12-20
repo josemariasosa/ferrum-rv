@@ -2,8 +2,8 @@
 
 use wasm_bindgen_test::*;
 
-use rvemu_core::bus::DRAM_BASE;
-use rvemu_core::emulator::Emulator;
+use ferrum_rv::bus::DRAM_BASE;
+use ferrum_rv::emulator::Emulator;
 
 wasm_bindgen_test_configure!(run_in_browser);
 

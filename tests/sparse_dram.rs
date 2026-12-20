@@ -1,6 +1,6 @@
 #![cfg(not(target_arch = "wasm32"))]
 
-use rvemu::{
+use ferrum_rv::{
     bus::{DRAM_BASE, VIRTIO_BASE},
     cpu::{BYTE, DOUBLEWORD, HALFWORD, WORD},
     devices::virtio_blk::Virtio,

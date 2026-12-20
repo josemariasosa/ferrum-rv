@@ -4,11 +4,11 @@ description = "RISC-V emulator CLI tool."
 version = "0.0.2"
 authors = ["Asami Doi"]
 edition = "2018"
-repository = "https://github.com/d0iasm/rvemu"
+repository = "https://github.com/josemariasosa/ferrum-rv"
 license = "MIT"
 keywords = ["emulator", "riscv", "risc-v", "cli"]
 categories = ["command-line-utilities"]
 
 [dependencies]
 clap = "2.33.3"
-rvemu-core = { package="rvemu", path = "../../" }
+ferrum-rv = { path = "../../" }

@@ -60,3 +60,19 @@ Locked, offline `cargo tree` checks showed no native dependencies beneath
 on `wasm32-unknown-unknown`. The build and smoke test covered the native
 library as a dependency. Workspace CLI and WASM builds and UART lifetime
 measurements remain outside this check.
+
+## ferrum-rv v0.3.0 package identity
+
+The v0.3.0 release candidate renames the Cargo package to `ferrum-rv` and
+therefore the default Rust crate to `ferrum_rv`. This is a package identity
+transition from the inherited `rvemu 0.0.11` metadata; the emulator source
+behavior, constructors, default features, and dependency versions are
+unchanged. The public `PACKAGE_NAME`, `PACKAGE_VERSION`, and
+`PACKAGE_IDENTITY` constants are derived from Cargo's package environment.
+
+The upstream lineage recorded above remains authoritative: the source begins
+at d0iasm/rvemu v0.0.11, with the published archive reconciliation, Asami Doi
+attribution, and MIT license retained. The root repository metadata points
+to ferrum-rv, while its author and license metadata remain intact. Historical
+ferrum-rv tags and release notes are not rewritten. This v0.3.0 candidate is
+for review only and has not been published.
