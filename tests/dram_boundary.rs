@@ -1,6 +1,6 @@
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
-use rvemu::{
+use ferrum_rv::{
     bus::DRAM_BASE,
     cpu::{BYTE, DOUBLEWORD, HALFWORD, WORD},
     csr::MCAUSE,

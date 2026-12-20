@@ -2,8 +2,8 @@
 
 use wasm_bindgen_test::*;
 
-use rvemu_core::bus::DRAM_BASE;
-use rvemu_core::emulator::Emulator;
+use ferrum_rv::bus::DRAM_BASE;
+use ferrum_rv::emulator::Emulator;
 
 wasm_bindgen_test_configure!(run_in_browser);
 
@@ -28,14 +28,14 @@ pub fn illegal_isa() {
     assert_eq!(
         2,
         cpu.state
-            .read(rvemu_core::csr::MCAUSE)
+            .read(ferrum_rv::csr::MCAUSE)
             .expect("failed to get mcause")
     );
 
     assert_eq!(
         (4 + DRAM_BASE) as i64,
         cpu.state
-            .read(rvemu_core::csr::MEPC)
+            .read(ferrum_rv::csr::MEPC)
             .expect("failed to get mepc")
     );
 

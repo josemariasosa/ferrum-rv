@@ -1,11 +1,11 @@
-extern crate rvemu;
+extern crate ferrum_rv;
 
 use std::fs::File;
 use std::io;
 use std::io::prelude::*;
 use std::path::PathBuf;
 
-use rvemu::{bus::DRAM_BASE, cpu::Mode, emulator::Emulator};
+use ferrum_rv::{bus::DRAM_BASE, cpu::Mode, emulator::Emulator};
 
 #[macro_export]
 macro_rules! add_test {

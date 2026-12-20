@@ -1,10 +1,9 @@
-# rvemu: RISC-V Emulataor
+# ferrum-rv: RISC-V emulator
 
-[![Build Status](https://travis-ci.com/d0iasm/rvemu.svg?branch=master)](https://travis-ci.com/d0iasm/rvemu)
-[![Actions Status](https://github.com/d0iasm/rvemu/workflows/CI/badge.svg)](https://github.com/d0iasm/rvemu/actions)
-[![docs.rs](https://docs.rs/rvemu/badge.svg)](https://docs.rs/rvemu)
-[![crate.io](https://img.shields.io/crates/v/rvemu.svg)](https://crates.io/crates/rvemu)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/d0iasm/rvemu/master/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+ferrum-rv is a fork of [Asami Doi's rvemu](https://github.com/d0iasm/rvemu).
+It preserves the upstream MIT license and attribution.
 
 RISC-V online/CLI emulator in Rust.
 
@@ -33,12 +32,13 @@ specifications](https://riscv.org/technical/specifications/).
 - [AUD-008 closure](docs/AUD-008-CLOSURE.md)
 - [Proposed v0.1.1 release notes](docs/RELEASE-NOTES-v0.1.1.md)
 - [The Hollow opt-in sparse DRAM and proposed v0.2.0 release](docs/RELEASE-NOTES-v0.2.0.md)
+- [ferrum-rv v0.3.0 package identity release candidate](docs/RELEASE-NOTES-v0.3.0.md)
 
 ## Usage
 
-The emulator can run both in your browser and in your terminal. Also, the
-emulator can be embedded in your project by [the crate
-registry](https://crates.io/crates/rvemu).
+The emulator can run both in your browser and in your terminal. The
+`ferrum-rv` package is available from this repository; the v0.3.0 release
+candidate has not been published to crates.io.
 
 ### On Browser
 

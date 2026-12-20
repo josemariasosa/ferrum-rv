@@ -2,7 +2,7 @@
 
 use wasm_bindgen_test::*;
 
-use rvemu_core::bus::DRAM_BASE;
+use ferrum_rv::bus::DRAM_BASE;
 
 wasm_bindgen_test_configure!(run_in_browser);
 
@@ -11,7 +11,7 @@ const DEFAULT_SP: i64 = 1048000 + 0x8000_0000;
 #[wasm_bindgen_test]
 pub fn fcvtls_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0xd3, 0x8f, 0x2f, 0xc0, // fcvt.l.s x31, f31 (rm: 000)
     ];
@@ -44,7 +44,7 @@ pub fn fcvtls_rd_rs1_rs2() {
 #[wasm_bindgen_test]
 pub fn fcvtlus_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0xd3, 0x8f, 0x3f, 0xc0, // fcvt.lu.s x31, f31 (rm: 000)
     ];
@@ -77,7 +77,7 @@ pub fn fcvtlus_rd_rs1_rs2() {
 #[wasm_bindgen_test]
 pub fn fcvtsl_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0xd3, 0x8f, 0x2f, 0xd0, // fcvt.s.l x31, f31 (rm: 000)
     ];
@@ -110,7 +110,7 @@ pub fn fcvtsl_rd_rs1_rs2() {
 #[wasm_bindgen_test]
 pub fn fcvtslu_rd_rs1_rs2() {
     let mut emu = Emulator::new();
-    let mut bus = rvemu_core::bus::Bus::new();
+    let mut bus = ferrum_rv::bus::Bus::new();
     let data = vec![
         0xd3, 0x8f, 0x3f, 0xd0, // fcvt.s.lu x31, f31 (rm: 000)
     ];

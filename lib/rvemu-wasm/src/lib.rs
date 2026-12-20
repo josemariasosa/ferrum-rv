@@ -7,10 +7,10 @@ use std::ops::{Generator, GeneratorState};
 use std::pin::Pin;
 use std::rc::Rc;
 
-use rvemu_core::bus::DRAM_BASE;
-use rvemu_core::cpu::Cpu;
-use rvemu_core::emulator;
-use rvemu_core::exception::Trap;
+use ferrum_rv::bus::DRAM_BASE;
+use ferrum_rv::cpu::Cpu;
+use ferrum_rv::emulator;
+use ferrum_rv::exception::Trap;
 
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
