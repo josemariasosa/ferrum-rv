@@ -1,8 +1,8 @@
 # ferrum-rv v0.3.0 — package identity release candidate
 
-Status — Unpublished draft candidate. Native and core WASM checks passed;
-wrapper and WASM test-target qualification is blocked by the existing
-nightly-language-feature incompatibility recorded below.
+Status — Accepted, unpublished release candidate. Native and core WASM checks
+passed; the existing nightly-language-feature incompatibility for the WASM
+wrapper and test targets is explicitly accepted for this identity-only release.
 
 ## Identity
 
@@ -67,5 +67,12 @@ resolutions. Because that pre-transition lockfile was untracked and ignored,
 it is unavailable for an independent byte-for-byte comparison and is not part
 of the review diff. No dependency manifest constraints were changed.
 
-This draft is not release-qualified until the WASM wrapper/test-target
-blocker is resolved or explicitly accepted. It is not tagged or published.
+## Maintainer acceptance
+
+The maintainer accepted reviewed candidate commit
+`02f8c33567c2e1dc105d941a78592102e9746994` and explicitly accepted the
+pre-existing WASM wrapper/test-target limitation for this identity-only
+release. This acceptance does not claim that the wrapper or test targets
+compiled successfully; their code and emulator behavior remain unchanged.
+
+The accepted release is not published to crates.io.
