@@ -56,6 +56,10 @@ jobs:
           rustc --version
           cargo --version
 
+      - name: Check formatting
+        if: matrix.qualify_extras
+        run: cargo fmt --all -- --check
+
       # Preserves Makefile `test-isa` coverage with parallel execution before
       # installing dtc (keeping dtc out of runtime/test dependencies).
       # Cargo.lock is gitignored/untracked, so this first Cargo command creates
@@ -164,10 +168,6 @@ jobs:
           sha256sum "${compiled_dtb}" rvemu.dtb
 
           cargo test --locked --lib rom::tests::dts_source_matches_embedded_dtb_via_dtc_stdio -- --exact
-
-      - name: Check formatting
-        if: matrix.qualify_extras
-        run: cargo fmt --all -- --check
 
   wasm:
     name: WASM (compile-only)
