@@ -13,6 +13,8 @@ include = [
   "Cargo.toml",
   "Cargo.lock",
   "src/**/*",
+  "rvemu.dtb",
+  "rvemu.dts",
   "LICENSE",
   "Makefile",
   "README.md",
