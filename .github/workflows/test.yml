@@ -1,42 +1,200 @@
 name: CI
 
-on: [push]
+on:
+  push:
+    branches:
+      - ferrum-rv
+  pull_request:
+    branches:
+      - ferrum-rv
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_TOOLCHAIN: "1.98.1"
+  CARGO_TERM_COLOR: always
 
 jobs:
-  test:
-    name: Test
+  native:
+    name: Native (${{ matrix.name }})
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        rust: [nightly]
-      fail-fast: true
-
+        include:
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            qualify_extras: true
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            qualify_extras: false
+          - name: macos-arm64
+            os: macos-15
+            qualify_extras: false
     runs-on: ${{ matrix.os }}
-
+    timeout-minutes: 20
     steps:
-    - name: Check out code
-      uses: actions/checkout@v2
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - name: Install nightly
-      uses: actions-rs/toolchain@v1
-      with:
-        toolchain: nightly
-        override: true
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: ${{ matrix.qualify_extras && 'rustfmt, clippy' || '' }}
 
-    - name: Install dependencies
-      run: cargo install wasm-pack
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-    - name: Build
-      run: make rvemu
+      - name: Report runner and toolchain
+        run: |
+          uname -srm
+          rustc --version
+          cargo --version
 
-    - name: Run tests
-      run: make test
+      - name: Check formatting
+        if: matrix.qualify_extras
+        run: cargo fmt --all -- --check
 
-    - name: Run xv6
-      run: |
-        make rvemu-cli
-        ./target/release/rvemu-cli -k bin/xv6/kernel.bin -f bin/xv6/fs.img > out &
-        pid=$!
-        sleep 120
-        kill $pid
-        grep -q "init: starting sh" ./out
+      # Preserves Makefile `test-isa` coverage with parallel execution before
+      # installing dtc (keeping dtc out of runtime/test dependencies).
+      # Cargo.lock is gitignored/untracked, so this first Cargo command creates
+      # it and all subsequent Cargo commands in the job enforce `--locked`.
+      - name: Run parallel native test suite
+        env:
+          RUST_BACKTRACE: "1"
+        run: cargo test
+
+      # Preserves Makefile `rvemu-cli` release build target.
+      - name: Build rvemu-cli (release)
+        run: cargo build --release --locked --manifest-path lib/rvemu-cli/Cargo.toml
+
+      - name: Boot xv6 smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          out_file="$(mktemp "${RUNNER_TEMP:-/tmp}/xv6-boot.XXXXXX")"
+          fifo_dir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/xv6-fifo.XXXXXX")"
+          fifo_in="${fifo_dir}/stdin.fifo"
+          mkfifo "${fifo_in}"
+          exec 3<>"${fifo_in}"
+          pid=""
+
+          cleanup() {
+            if [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null; then
+              kill -TERM "${pid}" 2>/dev/null || true
+              for _ in 1 2 3 4 5 6 7 8 9 10; do
+                if ! kill -0 "${pid}" 2>/dev/null; then
+                  break
+                fi
+                sleep 0.2
+              done
+              if kill -0 "${pid}" 2>/dev/null; then
+                kill -KILL "${pid}" 2>/dev/null || true
+              fi
+              wait "${pid}" 2>/dev/null || true
+            fi
+            exec 3>&- 2>/dev/null || true
+            rm -rf "${out_file}" "${fifo_dir}"
+          }
+          trap cleanup EXIT
+
+          # Hold stdin open via a FIFO so rvemu-cli's UART reader blocks instead
+          # of spinning on EOF from /dev/null.
+          ./target/release/rvemu-cli -k bin/xv6/kernel.bin -f bin/xv6/fs.img <&3 >"${out_file}" 2>&1 &
+          pid=$!
+
+          timeout_secs=120
+          elapsed=0
+          while [ "${elapsed}" -lt "${timeout_secs}" ]; do
+            if grep -a -q "init: starting sh" "${out_file}"; then
+              echo "xv6 reached 'init: starting sh' in ~${elapsed}s"
+              exit 0
+            fi
+            if ! kill -0 "${pid}" 2>/dev/null; then
+              echo "::error::rvemu-cli exited before xv6 reached 'init: starting sh'"
+              tail -n 100 "${out_file}" || true
+              exit 1
+            fi
+            sleep 1
+            elapsed=$((elapsed + 1))
+          done
+
+          echo "::error::Timed out after ${timeout_secs}s waiting for xv6 to reach 'init: starting sh'"
+          tail -n 100 "${out_file}" || true
+          exit 1
+
+      - name: Run Clippy
+        if: matrix.qualify_extras
+        run: |
+          cargo clippy --locked -p ferrum-rv --lib --tests -- -A clippy::bad_bit_mask -A clippy::unused_io_amount
+          cargo clippy --locked -p rvemu-cli --no-deps
+
+      - name: Verify clean packaging
+        if: matrix.qualify_extras
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo package --list --locked
+          cargo package --locked
+          pkg_manifest="$(ls target/package/ferrum-rv-*/Cargo.toml)"
+          cargo test --locked --lib --manifest-path "${pkg_manifest}"
+
+      # Installed only after native tests, xv6, Clippy, and packaging complete,
+      # keeping dtc strictly as a qualification tool.
+      - name: Install device-tree-compiler and verify mandatory DTS/DTB byte parity
+        if: matrix.qualify_extras
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends device-tree-compiler
+          dtc --version
+
+          compiled_dtb="$(mktemp "${RUNNER_TEMP:-/tmp}/rvemu.compiled.dtb.XXXXXX")"
+          trap 'rm -f "${compiled_dtb}"' EXIT
+
+          dtc -I dts -O dtb < rvemu.dts > "${compiled_dtb}"
+          if ! cmp -s "${compiled_dtb}" rvemu.dtb; then
+            echo "::error::rvemu.dtb does not match rvemu.dts compiled by dtc"
+            sha256sum "${compiled_dtb}" rvemu.dtb
+            exit 1
+          fi
+          sha256sum "${compiled_dtb}" rvemu.dtb
+
+          cargo test --locked --lib rom::tests::dts_source_matches_embedded_dtb_via_dtc_stdio -- --exact
+
+  wasm:
+    name: WASM (compile-only)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }} (wasm32-unknown-unknown)
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # Core ferrum-rv crate WASM compile-only checks.
+      # Note: Makefile `rvemu-wasm` (lib/rvemu-wasm) uses removed nightly
+      # `#![feature(generators, generator_trait)]` and cannot build on modern
+      # Rust; `test-wasm` is an unconfigured TODO in the Makefile.
+      - name: Check ferrum-rv library for wasm32-unknown-unknown
+        run: cargo check -p ferrum-rv --target wasm32-unknown-unknown --lib
+
+      - name: Compile ferrum-rv library tests for wasm32-unknown-unknown
+        run: cargo test --locked -p ferrum-rv --lib --no-run --target wasm32-unknown-unknown
+
+      - name: Check rom_dtb test target for wasm32-unknown-unknown
+        run: cargo check --locked -p ferrum-rv --test rom_dtb --target wasm32-unknown-unknown
