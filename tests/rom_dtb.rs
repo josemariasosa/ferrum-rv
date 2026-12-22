@@ -8,12 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Barrier};
 use std::thread;
 
-use ferrum_rv::{
-    bus::MROM_BASE,
-    cpu::BYTE,
-    emulator::Emulator,
-    rom::Rom,
-};
+use ferrum_rv::{bus::MROM_BASE, cpu::BYTE, emulator::Emulator, rom::Rom};
 
 const EXPECTED_ROM_LEN: usize = 0x1000;
 const RESET_VECTOR_SIZE: usize = 0x20;
@@ -79,7 +74,10 @@ fn read_rom_from_emulator(emu: &mut Emulator) -> Vec<u8> {
 fn read_rom_directly(rom: &Rom) -> Vec<u8> {
     let mut bytes = Vec::with_capacity(EXPECTED_ROM_LEN);
     for offset in 0..EXPECTED_ROM_LEN {
-        bytes.push(rom.read(MROM_BASE + offset as u64, BYTE).expect("read ROM byte") as u8);
+        bytes.push(
+            rom.read(MROM_BASE + offset as u64, BYTE)
+                .expect("read ROM byte") as u8,
+        );
     }
     bytes
 }
@@ -182,11 +180,17 @@ fn initialization_succeeds_without_dtc_and_in_readonly_cwd() {
         assert_eq!(read_rom_directly(&rom), expected);
 
         let mut headless = Emulator::new_headless();
-        assert_eq!(headless.cpu.xregs.read(11), MROM_BASE + RESET_VECTOR_SIZE as u64);
+        assert_eq!(
+            headless.cpu.xregs.read(11),
+            MROM_BASE + RESET_VECTOR_SIZE as u64
+        );
         assert_eq!(read_rom_from_emulator(&mut headless), expected);
 
         let mut sparse = Emulator::new_sparse();
-        assert_eq!(sparse.cpu.xregs.read(11), MROM_BASE + RESET_VECTOR_SIZE as u64);
+        assert_eq!(
+            sparse.cpu.xregs.read(11),
+            MROM_BASE + RESET_VECTOR_SIZE as u64
+        );
         assert_eq!(read_rom_from_emulator(&mut sparse), expected);
         return;
     }
