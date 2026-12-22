@@ -1,6 +1,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -29,16 +30,21 @@ struct TempDir {
 
 impl TempDir {
     fn new(label: &str) -> Self {
-        let id = NEXT_TEMP_ID.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!(
-            "ferrum-rv-{}-{}-{}",
-            label,
-            std::process::id(),
-            id
-        ));
-        let _ = fs::remove_dir_all(&path);
-        fs::create_dir_all(&path).expect("create isolated temp dir");
-        Self { path }
+        let base = std::env::temp_dir();
+        let pid = std::process::id();
+        for _ in 0..1024 {
+            let id = NEXT_TEMP_ID.fetch_add(1, Ordering::Relaxed);
+            let path = base.join(format!("ferrum-rv-{}-{}-{}", label, pid, id));
+            match fs::create_dir(&path) {
+                Ok(()) => return Self { path },
+                Err(err) if err.kind() == ErrorKind::AlreadyExists => continue,
+                Err(err) => panic!("create isolated temp dir {:?}: {}", path, err),
+            }
+        }
+        panic!(
+            "failed to allocate unique isolated temp dir for label {:?} after 1024 attempts",
+            label
+        );
     }
 
     fn path(&self) -> &Path {
