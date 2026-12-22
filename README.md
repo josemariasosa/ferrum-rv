@@ -33,12 +33,13 @@ specifications](https://riscv.org/technical/specifications/).
 - [Proposed v0.1.1 release notes](docs/RELEASE-NOTES-v0.1.1.md)
 - [The Hollow opt-in sparse DRAM and proposed v0.2.0 release](docs/RELEASE-NOTES-v0.2.0.md)
 - [ferrum-rv v0.3.0 package identity release candidate](docs/RELEASE-NOTES-v0.3.0.md)
+- [ferrum-rv v0.3.1 release notes](docs/RELEASE-NOTES-v0.3.1.md)
 
 ## Usage
 
 The emulator can run both in your browser and in your terminal. The
-`ferrum-rv` package is available from this repository; the v0.3.0 release
-candidate has not been published to crates.io.
+`ferrum-rv` package is available from this repository; `ferrum-rv` releases
+have not been published to crates.io.
 
 ### On Browser
 
