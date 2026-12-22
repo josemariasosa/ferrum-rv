@@ -3,10 +3,10 @@ name: CI
 on:
   push:
     branches:
-      - ferrum-rv
+      - main
   pull_request:
     branches:
-      - ferrum-rv
+      - main
 
 permissions:
   contents: read
