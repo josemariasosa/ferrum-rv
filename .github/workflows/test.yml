@@ -20,49 +20,6 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  fmt:
-    name: Format
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 10
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v7
-
-      - name: Install Rust ${{ env.RUST_TOOLCHAIN }} (rustfmt)
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ env.RUST_TOOLCHAIN }}
-          components: rustfmt
-
-      - name: Check formatting
-        run: cargo fmt --all -- --check
-
-  clippy:
-    name: Clippy
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v7
-
-      - name: Install Rust ${{ env.RUST_TOOLCHAIN }} (clippy)
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ env.RUST_TOOLCHAIN }}
-          components: clippy
-
-      - name: Cache Cargo artifacts
-        uses: Swatinem/rust-cache@v2
-
-      - name: Run Clippy on ferrum-rv (lib and tests)
-        run: >-
-          cargo clippy -p ferrum-rv --lib --tests --
-          -A clippy::bad_bit_mask
-          -A clippy::unused_io_amount
-
-      - name: Run Clippy on rvemu-cli
-        run: cargo clippy -p rvemu-cli --no-deps
-
   native:
     name: Native (${{ matrix.name }})
     strategy:
@@ -71,21 +28,27 @@ jobs:
         include:
           - name: linux-arm64
             os: ubuntu-24.04-arm
+            qualify_extras: true
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            qualify_extras: false
           - name: macos-arm64
             os: macos-15
+            qualify_extras: false
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
-        uses: dtolnay/rust-toolchain@master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: ${{ matrix.qualify_extras && 'rustfmt, clippy' || '' }}
 
       - name: Cache Cargo artifacts
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Report runner and toolchain
         run: |
@@ -93,7 +56,10 @@ jobs:
           rustc --version
           cargo --version
 
-      # Preserves Makefile `test-isa` coverage with parallel execution and no runtime dtc dependency.
+      # Preserves Makefile `test-isa` coverage with parallel execution before
+      # installing dtc (keeping dtc out of runtime/test dependencies).
+      # Cargo.lock is gitignored/untracked, so this first Cargo command creates
+      # it and all subsequent Cargo commands in the job enforce `--locked`.
       - name: Run parallel native test suite
         env:
           RUST_BACKTRACE: "1"
@@ -101,7 +67,7 @@ jobs:
 
       # Preserves Makefile `rvemu-cli` release build target.
       - name: Build rvemu-cli (release)
-        run: cargo build --release --manifest-path lib/rvemu-cli/Cargo.toml
+        run: cargo build --release --locked --manifest-path lib/rvemu-cli/Cargo.toml
 
       - name: Boot xv6 smoke test
         shell: bash
@@ -159,73 +125,33 @@ jobs:
           tail -n 100 "${out_file}" || true
           exit 1
 
+      - name: Run Clippy
+        if: matrix.qualify_extras
+        run: |
+          cargo clippy --locked -p ferrum-rv --lib --tests -- -A clippy::bad_bit_mask -A clippy::unused_io_amount
+          cargo clippy --locked -p rvemu-cli --no-deps
+
       - name: Verify clean packaging
+        if: matrix.qualify_extras
         shell: bash
         run: |
           set -euo pipefail
-          cargo package --list
-          cargo package
+          cargo package --list --locked
+          cargo package --locked
           pkg_manifest="$(ls target/package/ferrum-rv-*/Cargo.toml)"
-          cargo test --lib --manifest-path "${pkg_manifest}"
+          cargo test --locked --lib --manifest-path "${pkg_manifest}"
 
-  wasm:
-    name: WASM (compile-only)
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v7
-
-      - name: Install Rust ${{ env.RUST_TOOLCHAIN }} (wasm32-unknown-unknown)
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ env.RUST_TOOLCHAIN }}
-          targets: wasm32-unknown-unknown
-
-      - name: Cache Cargo artifacts
-        uses: Swatinem/rust-cache@v2
-
-      # Core ferrum-rv crate WASM compile-only checks.
-      # Note: Makefile `rvemu-wasm` (lib/rvemu-wasm) uses removed nightly
-      # `#![feature(generators, generator_trait)]` and cannot build on modern
-      # Rust; `test-wasm` is an unconfigured TODO in the Makefile.
-      - name: Check ferrum-rv library for wasm32-unknown-unknown
-        run: cargo check -p ferrum-rv --target wasm32-unknown-unknown --lib
-
-      - name: Compile ferrum-rv library tests for wasm32-unknown-unknown
-        run: cargo test -p ferrum-rv --lib --no-run --target wasm32-unknown-unknown
-
-      - name: Check rom_dtb test target for wasm32-unknown-unknown
-        run: cargo check -p ferrum-rv --test rom_dtb --target wasm32-unknown-unknown
-
-  dts-dtb-parity:
-    name: DTS/DTB Parity
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v7
-
-      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ env.RUST_TOOLCHAIN }}
-
-      - name: Cache Cargo artifacts
-        uses: Swatinem/rust-cache@v2
-
-      # dtc is installed strictly as a qualification tool in this job, never as
-      # a runtime dependency in the native test/CLI jobs.
-      - name: Install device-tree-compiler (qualification tool)
+      # Installed only after native tests, xv6, Clippy, and packaging complete,
+      # keeping dtc strictly as a qualification tool.
+      - name: Install device-tree-compiler and verify mandatory DTS/DTB byte parity
+        if: matrix.qualify_extras
+        shell: bash
         run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends device-tree-compiler
           dtc --version
 
-      - name: Verify mandatory DTS-to-DTB byte parity
-        shell: bash
-        run: |
-          set -euo pipefail
           compiled_dtb="$(mktemp "${RUNNER_TEMP:-/tmp}/rvemu.compiled.dtb.XXXXXX")"
           trap 'rm -f "${compiled_dtb}"' EXIT
 
@@ -237,5 +163,38 @@ jobs:
           fi
           sha256sum "${compiled_dtb}" rvemu.dtb
 
-      - name: Run Rust DTS/DTB parity unit test with dtc present
-        run: cargo test --lib rom::tests::dts_source_matches_embedded_dtb_via_dtc_stdio -- --exact
+          cargo test --locked --lib rom::tests::dts_source_matches_embedded_dtb_via_dtc_stdio -- --exact
+
+      - name: Check formatting
+        if: matrix.qualify_extras
+        run: cargo fmt --all -- --check
+
+  wasm:
+    name: WASM (compile-only)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }} (wasm32-unknown-unknown)
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # Core ferrum-rv crate WASM compile-only checks.
+      # Note: Makefile `rvemu-wasm` (lib/rvemu-wasm) uses removed nightly
+      # `#![feature(generators, generator_trait)]` and cannot build on modern
+      # Rust; `test-wasm` is an unconfigured TODO in the Makefile.
+      - name: Check ferrum-rv library for wasm32-unknown-unknown
+        run: cargo check -p ferrum-rv --target wasm32-unknown-unknown --lib
+
+      - name: Compile ferrum-rv library tests for wasm32-unknown-unknown
+        run: cargo test --locked -p ferrum-rv --lib --no-run --target wasm32-unknown-unknown
+
+      - name: Check rom_dtb test target for wasm32-unknown-unknown
+        run: cargo check --locked -p ferrum-rv --test rom_dtb --target wasm32-unknown-unknown
